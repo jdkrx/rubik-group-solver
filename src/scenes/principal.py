@@ -302,8 +302,8 @@ def principal():
     ui.elements[textboxsolveid].y = py5.height -131
     ui.elements[textboxsolveid].width = py5.width - 184
     ui.elements[textboxsolveid].height = py5.height -134
-    if not state.dict_reps[0]:
-        state.dict_reps = cola.get() # recibe los diccionarios desde la cola que carga en segundo plano
+    #if not state.dict_reps[0]:
+    #    state.dict_reps = cola.get() # recibe los diccionarios desde la cola que carga en segundo plano
 
     if not state.finished_building: # fija las rotaciones para el modo introducir colores
         paso = min(state.b333.index // 8, 5)

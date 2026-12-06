@@ -14,12 +14,11 @@ hasloaded = False
 frames = []
 counter = 0
 
-checkload = []
+checkload = ["listo"]
 
 def inicio():
     global frames, counter, isReady, hasloaded, checkload
     counter = 7*getTime()
-
     ui2.elements[textid].x = py5.width/2
     ui2.elements[textid].y = py5.height/2 - 100
     ui2.elements[botonirprincipal].x = py5.width/2 - 110
@@ -35,8 +34,8 @@ def inicio():
             hasloaded = True
             py5.image(frames[int(counter)%10].result, py5.width/2, py5.height/2)
     else: ui2.drawElements()
-    if not cola.empty():
-         checkload.append("listo")
+    #if not cola.empty():
+    #     checkload.append("listo")
 
 def load():
     global frames
@@ -45,5 +44,5 @@ def load():
 
 def getcheckload():
     global checkload
-    if len(checkload) == 0: return False
+    if len(checkload) == 0: return True
     else: return True

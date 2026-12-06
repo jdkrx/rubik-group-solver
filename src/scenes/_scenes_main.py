@@ -10,12 +10,13 @@ dict_reps1 = []
 dict_reps2 = []
 dict_reps3 = []
 dict_reps4 = []
-hasloaded = False
-archivos_config = threading.Thread(target=configurararchivos, args=(cola,))
+hasloaded = True
+#archivos_config = threading.Thread(target=configurararchivos, args=(cola,))
 
 sceenemanager = SceneManager()
-INICIO = sceenemanager.addScene(inicio)
 PRINCIPAL = sceenemanager.addScene(principal)
+INICIO = sceenemanager.addScene(inicio)
+
 
 def cambiaventanaclick():
     global dict_reps1, dict_reps2, dict_reps3, dict_reps4, hasloaded, checkload

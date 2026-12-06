@@ -28,10 +28,9 @@ def draw():
     if not resourcesstartedloading: # Cargar recursos despues de dibujar la escena
         font = py5.create_font("DejaVu Sans", fontsize) # Aca se cambia la tipografia
         py5.text_font(font) # Configuramos la letra
-        load()
-        archivos_config.start()
+        #load()
+        #archivos_config.start()
         resourcesstartedloading = True
-
 def mouse_pressed():
     if not getcheckload(): return
     for x in range(len(sceenemanager.scenes)):
