@@ -5,6 +5,7 @@ import time
 from .cubos.cubo3x3 import configurararchivos, cola
 from scenes.inicio import inicio, ui2, botonirprincipal
 from scenes.principal import principal, ui, barrasuperior, botonvolverinicio, settheta0
+from scenes.creditos import creditos
 
 dict_reps1 = []
 dict_reps2 = []
@@ -14,6 +15,7 @@ hasloaded = True
 #archivos_config = threading.Thread(target=configurararchivos, args=(cola,))
 
 sceenemanager = SceneManager()
+CREDITOS = sceenemanager.addScene(creditos)
 PRINCIPAL = sceenemanager.addScene(principal)
 INICIO = sceenemanager.addScene(inicio)
 
@@ -26,5 +28,5 @@ def cambiaventanaclick():
 
 # la funcion de cambiar ventana la debemos añadir despues pues en el archivo de la escena
 # aun no estan creadas las otras escenas y no se puede definir la funcion cambiarventanaclick
-ui2.elements[botonirprincipal].setclick(cambiaventanaclick)  
+ui2.elements[botonirprincipal].setclick(cambiaventanaclick)
 ui.elements[barrasuperior].barElements[botonvolverinicio].setclick(cambiaventanaclick)

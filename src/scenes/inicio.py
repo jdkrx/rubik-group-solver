@@ -3,7 +3,7 @@ from pathlib import Path
 from time import perf_counter as getTime
 from .cubos.cubo3x3 import cola
 from py5ui import *
-from .styles import * 
+from .styles import *
 
 ui2 = UIManager() # Creamos una interfaz para la ventana inicio
 text = UIText(width / 2, height / 2 - 100, "CUBO DE RUBIK", 42, py5.color(0), "CENTER")
