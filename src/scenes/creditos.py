@@ -14,9 +14,9 @@ posicion_fondo = 0
 
 
 duracion_imagen = 10000
-velocidad_imagen = -140
+velocidad_imagen = -100
 
-duracion_transicion = 2000
+duracion_transicion = 1000
 
 
 def loadImages():
