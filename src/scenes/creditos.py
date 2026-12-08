@@ -13,8 +13,8 @@ fondos = []
 posicion_fondo = 0
 
 
-duracion_imagen = 10000
-velocidad_imagen = -100
+duracion_imagen = 12000
+velocidad_imagen = -40
 
 duracion_transicion = 1000
 
@@ -54,12 +54,10 @@ def loadImages():
     loadedimages = [None] * len(images)
 
 
-
 def dibujarImagenes():
 
     tiempo = py5.millis()
 
-    # Comprobar que existan imágenes
     if len(images) == 0:
         return
 
@@ -69,33 +67,42 @@ def dibujarImagenes():
             loadedimages[i] = images[i].result
             print("Imagen cargada:", i)
 
-    # Elegir qué imagen mostrar
-    indice = (tiempo // duracion_imagen) % len(images)
-    img = loadedimages[indice]
+    # Recorrer todas las imágenes
+    for i in range(len(images)):
 
-    # Si todavía no terminó de cargar, no dibujarla
-    if img is None:
-        return
+        # Momento en que comienza esta imagen
+        inicio = i * duracion_imagen
 
-    # Tiempo transcurrido mostrando esta imagen
-    tiempo_imagen = tiempo % duracion_imagen
+        # Tiempo transcurrido desde su aparición
+        tiempo_imagen = tiempo - inicio
 
-    # Calcular tamaño manteniendo las proporciones
-    escala = min(
-        (py5.width * 0.7) / img.width,
-        (py5.height * 0.5) / img.height
-    )
+        # Todavía no le corresponde aparecer
+        if tiempo_imagen < 0:
+            continue
 
-    ancho = img.width * escala
-    alto = img.height * escala
+        img = loadedimages[i]
 
-    # Centrar horizontalmente
-    x = (py5.width - ancho)/2
+        if img is None:
+            continue
 
-    # Desplazar la imagen hacia abajo
-    y = -(py5.height - alto) / 2 + velocidad_imagen * tiempo_imagen / 1000 + 800*escala
+        # Calcular tamaño manteniendo proporciones
+        escala = min(
+            (py5.width * 0.7) / img.width,
+            (py5.height * 0.5) / img.height
+        )
 
-    py5.image(img, x, y, ancho, alto)
+        ancho = img.width * escala
+        alto = img.height * escala
+
+        # Centrar horizontalmente
+        x = (py5.width - ancho) / 2
+
+        # Posición vertical
+        y = py5.height + velocidad_imagen * tiempo_imagen / 1000
+
+        # Dibujar mientras la imagen no haya salido completamente
+        if y + alto > 0:
+            py5.image(img, x, y, ancho, alto)
 
 
 
