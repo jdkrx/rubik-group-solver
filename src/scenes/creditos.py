@@ -1,7 +1,7 @@
 import py5
 from py5ui import*
 from pathlib import Path
-
+from math import pi as PI
 
 #imgenes globales
 images = []
@@ -14,7 +14,7 @@ posicion_fondo = 0
 
 
 duracion_imagen = 10000
-velocidad_imagen = 30
+velocidad_imagen = -140
 
 duracion_transicion = 2000
 
@@ -41,7 +41,7 @@ def loadImages():
 
 
     # Solicitar las imágenes principales
-    for nombre in ["image.png", "image2.png", "image3.png","image4.png","image5.png","image6.png","image8.png","image9.png"]:
+    for nombre in ["hacemuchotiempo1.png","cadenadesubgrupos2.png","image1.png","oscurasfronteras3.png","titulo4.png","image2.png","produccionacademica5.png", "image.png","elencoprincipal6.png","image14.png","consejodesabios7.png", "image3.png","departamentotecnico8.png", "image4.png","tecnologias9.png", "image5.png", "agradecimientosespeciales10.png", "image6.png", "ninguncuborubikfuedanado11.png", "image7.png"]:
         ruta = carpeta / nombre
 
         if ruta.exists():
@@ -93,11 +93,9 @@ def dibujarImagenes():
     x = (py5.width - ancho)/2
 
     # Desplazar la imagen hacia abajo
-    y = (py5.height - alto) / 2 + velocidad_imagen * tiempo_imagen / 1000
+    y = -(py5.height - alto) / 2 + velocidad_imagen * tiempo_imagen / 1000 + 800*escala
 
     py5.image(img, x, y, ancho, alto)
-
-
 
 
 
@@ -110,11 +108,13 @@ def creditos():
     if not images_requested:
         images_requested = True
         loadImages()
-
+    py5.translate(0, 0, -300)
     # Dibujar el fondo animado
     dibujarFondo()
-
+    py5.rotate_x(PI/6)
+    py5.translate(0,400,120)
     # Dibujar las imágenes centradas y en movimiento
+    #
     dibujarImagenes()
 
 def dibujarFondo():
@@ -131,8 +131,8 @@ def dibujarFondo():
         alto / fondo.height
     )
 
-    ancho_img = fondo.width * escala
-    alto_img = fondo.height * escala
+    ancho_img = fondo.width * escala *2
+    alto_img = fondo.height * escala *2
 
     # Centrar el fondo
     x = (ancho - ancho_img) / 2
