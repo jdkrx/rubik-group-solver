@@ -100,11 +100,9 @@ def dibujarImagenes():
         # Posición vertical
         y = py5.height + velocidad_imagen * tiempo_imagen / 1000
 
-        # Dibujar mientras la imagen no haya salido completamente
+        # Dibujar solamente mientras siga dentro de la pantalla
         if y + alto > 0:
             py5.image(img, x, y, ancho, alto)
-
-
 
 def creditos():
     global images_requested
