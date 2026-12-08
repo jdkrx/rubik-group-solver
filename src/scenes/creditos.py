@@ -11,7 +11,7 @@ images_requested = False
 fondos = []
 
 posicion_fondo = 0
-velocidad_fondo = 1
+
 
 duracion_imagen = 10000
 velocidad_imagen = 30
@@ -25,15 +25,20 @@ def loadImages():
     #cargar fondo
     carpeta = Path(__file__).resolve().parents[2] / "assets" / "creditos"
 
-# Cargar los fondos
-    for nombre in ["fondo.png", "fondo2.png", "fondo3.png"]:
-        ruta = carpeta / nombre
+ # Cargar un único fondo estático
+    ruta = carpeta / "fondo1.png"
 
-        if ruta.exists():
-            fondos.append(py5.load_image(str(ruta)))
+    if ruta.exists():
+        fondo = py5.load_image(str(ruta))
+    else:
+        print("ERROR: No se encontró el fondo")
 
-    if fondos:
-        fondo = fondos[0]
+    print("Ancho original:", fondo.width)
+    print("Alto original:", fondo.height)
+    print("Ancho ventana:", py5.width)
+    print("Alto ventana:", py5.height)
+
+
 
     # Solicitar las imágenes principales
     for nombre in ["image.png", "image2.png", "image3.png","image4.png","image5.png","image6.png","image8.png","image9.png"]:
@@ -85,7 +90,7 @@ def dibujarImagenes():
     alto = img.height * escala
 
     # Centrar horizontalmente
-    x = py5.width/2
+    x = (py5.width - ancho)/2
 
     # Desplazar la imagen hacia abajo
     y = (py5.height - alto) / 2 + velocidad_imagen * tiempo_imagen / 1000
@@ -113,69 +118,25 @@ def creditos():
     dibujarImagenes()
 
 def dibujarFondo():
-    global posicion_fondo
 
-    if len(fondos) == 0:
-       return
-
-    tiempo = py5.millis()
-
-    # Duración del ciclo según la cantidad real de imágenes
-    duracion_ciclo = duracion_imagen * max(len(images), 1)
-
-    if duracion_ciclo == 0:
+    if fondo is None:
         return
-
-    ciclo = tiempo % duracion_ciclo
-
-
-
-    indice = (tiempo // duracion_ciclo) % len(fondos)
-    siguiente = (indice + 1) % len(fondos)
-
-    # Transición gradual
-    inicio_transicion = duracion_ciclo - duracion_transicion
-
-    if ciclo >= inicio_transicion:
-        alpha = int(
-            255 * (ciclo - inicio_transicion) / duracion_transicion
-        )
-    else:
-        alpha = 0
 
     ancho = py5.width
     alto = py5.height
 
-    # Dibujar fondo actual
-    dibujarFondoDesplazado(fondos[indice], ancho, alto, 255)
-
-    # Dibujar siguiente fondo gradualmente
-    if alpha > 0:
-        dibujarFondoDesplazado(fondos[siguiente], ancho, alto, alpha)
-
-    posicion_fondo += velocidad_fondo
-
-
-
-
-def dibujarFondoDesplazado(img, ancho, alto, alpha):
-    # Escalar para cubrir toda la pantalla sin deformar
+    # Mantener las proporciones y cubrir toda la ventana
     escala = max(
-        ancho / img.width,
-        alto / img.height
+        ancho / fondo.width,
+        alto / fondo.height
     )
 
-    ancho_img = img.width * escala
-    alto_img = img.height * escala
+    ancho_img = fondo.width * escala
+    alto_img = fondo.height * escala
 
-    # Centrar horizontal y verticalmente
-    x = py5.width / 2
-    desplazamiento = posicion_fondo % alto_img
-    y = (alto - alto_img) / 2 + desplazamiento
+    # Centrar el fondo
+    x = (ancho - ancho_img) / 2
+    y = (alto - alto_img) / 2
 
-    py5.tint(255, alpha)
-    # Dos copias para conseguir movimiento continuo
-    py5.image(img, x, y, ancho_img, alto_img)
-    py5.image(img, x, y - alto_img, ancho_img, alto_img)
-
-    py5.no_tint()
+    py5.image_mode(py5.CORNER)
+    py5.image(fondo, x, y, ancho_img, alto_img)
