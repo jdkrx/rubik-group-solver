@@ -89,8 +89,32 @@ def loadImages():
         ("amongus.png", 20000, 30000),
         ("bb-8.png", 40000, 50000),
         ("icon.png", 60000, 70000),
-        ("santiMiranda.png", 80000, 90000)
+        ("santiMiranda.png", 80000, 90000),
+
+        ("r2d2.png", 100000, 110000),
+        ("amongus.png", 120000, 130000),
+        ("bb-8.png", 140000, 150000),
+        ("icon.png", 160000, 170000),
+        ("santiMiranda.png", 180000, 190000),
+
+        ("r2d2.png", 200000, 210000),
+        ("amongus.png", 220000, 230000),
+        ("bb-8.png", 240000, 250000),
+        ("icon.png", 260000, 270000),
+        ("santiMiranda.png", 280000, 290000),
+
+        ("r2d2.png", 300000, 310000),
+        ("amongus.png", 320000, 330000),
+        ("bb-8.png", 340000, 350000),
+        ("icon.png", 360000, 370000),
+        ("santiMiranda.png", 380000, 390000)
+
+
+
     ]
+
+
+
 
     for nombre, inicio, fin in datos_objetos:
         ruta = carpeta / nombre
@@ -112,7 +136,7 @@ def loadImages():
             elif nombre == "bb-8.png":
                 velocidad_x = 0.5
                 velocidad_rotacion = 0.001
-                tamano = 100
+                tamano = 120
 
             elif nombre == "icon.png":
                 velocidad_x = 0.6
@@ -122,7 +146,7 @@ def loadImages():
             elif nombre == "santiMiranda.png":
                 velocidad_x = 0.8
                 velocidad_rotacion = 0.001
-                tamano = 70
+                tamano = 80
 
             # Guardar objeto y sus propiedades
             objetos_flotantes.append({
