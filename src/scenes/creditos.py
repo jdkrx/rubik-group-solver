@@ -85,11 +85,11 @@ def loadImages():
     global objetos_flotantes
 
     datos_objetos = [
-        ("r2d2.png", 2000, 7000),
-        ("amongus.png", 15000, 20000),
-        ("bb-8.png", 30000, 38000),
-        ("icon.png", 48000, 50000),
-        ("santiMiranda.png", 55000, 60000)
+        ("r2d2.png", 2000, 10000),
+        ("amongus.png", 20000, 30000),
+        ("bb-8.png", 40000, 50000),
+        ("icon.png", 60000, 70000),
+        ("santiMiranda.png", 80000, 90000)
     ]
 
     for nombre, inicio, fin in datos_objetos:
@@ -102,7 +102,7 @@ def loadImages():
             if nombre == "r2d2.png":
                 velocidad_x = 1
                 velocidad_rotacion = 0.002
-                tamano = 70
+                tamano = 90
 
             elif nombre == "amongus.png":
                 velocidad_x = -2
@@ -112,7 +112,7 @@ def loadImages():
             elif nombre == "bb-8.png":
                 velocidad_x = 0.5
                 velocidad_rotacion = 0.001
-                tamano = 60
+                tamano = 100
 
             elif nombre == "icon.png":
                 velocidad_x = 0.6
@@ -122,7 +122,7 @@ def loadImages():
             elif nombre == "santiMiranda.png":
                 velocidad_x = 0.8
                 velocidad_rotacion = 0.001
-                tamano = 50
+                tamano = 70
 
             # Guardar objeto y sus propiedades
             objetos_flotantes.append({
