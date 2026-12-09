@@ -37,10 +37,12 @@ def draw():
 def mouse_pressed():
     if not getcheckload(): return
     for x in range(len(sceenemanager.scenes)):
+        if x==2: return
         if sceenemanager.getScene() == x: UIs[x].checkClicked() # evaluar clicks de la ui
 def mouse_released():
     if not getcheckload(): return
     for x in range(len(sceenemanager.scenes)):
+        if x==2: return
         if sceenemanager.getScene() == x: UIs[x].checkReleased() # evaluar clicks de la ui
 def key_pressed():
     if sceenemanager.getScene() == PRINCIPAL:

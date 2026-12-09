@@ -272,7 +272,7 @@ barbuttoncreditos = UIBarButton(115, "Cŕeditos", fontsize, funcionvacia, funcio
 botonvolverinicio = topbar.addBarElement(UIBarButton(40, " R ", fontsize, funcionvacia, funcionvacia, config_barmenu1))
 topbar.addBarElement(barmenu0) #añadimos ambos menu a la barra superior
 topbar.addBarElement(barmenu1)
-topbar.addBarElement(barbuttoncreditos)
+buttoncreditos = topbar.addBarElement(barbuttoncreditos)
 
 barrasuperior = ui.addElement(topbar) # añadimos la barra a la interfaz
 ui.addElement(UIText(26, 13, "3", 15, py5.color(255), ""))
