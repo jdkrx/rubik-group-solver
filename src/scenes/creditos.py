@@ -283,11 +283,12 @@ def creditos():
 
     k = py5.height / ALTO_REF
     py5.translate(0, 0, -300 * k)
+    dibujarObjetosFlotantes()
     dibujarFondo()
     py5.rotate_x(6*PI / 24)
     py5.translate(0, 400 * k, 120 * k)
     # Objetos flotantes detrás
-    dibujarObjetosFlotantes()
+
     dibujarImagenes()
 
 
