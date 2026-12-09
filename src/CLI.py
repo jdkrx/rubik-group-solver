@@ -3,8 +3,149 @@ import time
 import threading
 import queue
 from representantes import get_reps1, get_reps2, get_reps3, get_reps4
+from sympy.combinatorics import Permutation, PermutationGroup
 
 debug = True
+
+U_sympy = Permutation(20)(0, 1, 2, 3)(4, 15, 11, 7)(5, 16, 12, 8)
+R_sympy = Permutation(11, 12, 13, 14)(2, 15, 20, 9)(1, 17, 19, 8)
+F_sympy = Permutation(20)(7, 8, 9, 10)(2, 14, 18, 5)(3, 11, 19, 6)
+G0 = PermutationGroup(R_sympy, U_sympy, F_sympy)
+G1 = PermutationGroup(R_sympy, U_sympy)
+
+# giros dobles e inversos
+U2_sympy = U_sympy**2
+F2_sympy = F_sympy**2
+R2_sympy = R_sympy**2
+u_sympy  = U_sympy**-1
+f_sympy  = F_sympy**-1
+r_sympy  = R_sympy**-1
+
+generators1 = [U2_sympy, R2_sympy, F2_sympy, U_sympy, R_sympy, F_sympy, u_sympy, r_sympy, f_sympy]
+generators2 = [U2_sympy, R2_sympy, U_sympy, R_sympy, u_sympy, r_sympy]
+
+def namegen_sympy(gen):
+    if (gen==U_sympy):
+        return "U"
+    if (gen == R_sympy):
+        return "R"
+    if (gen == F_sympy):
+        return "F"
+    if (gen == U_sympy**2):
+        return "U2"
+    if (gen == R_sympy**2):
+        return "R2"
+    if (gen == F_sympy**2):
+        return "F2"
+    if (gen == U_sympy**3):
+        return "U'"
+    if (gen == R_sympy**3):
+        return "R'"
+    if (gen == F_sympy**3):
+        return "F'"
+    return 0
+def nametogen222(name):
+    if name == "R":  return R_222
+    if name == "R'": return r_222
+    if name == "F":  return F_222
+    if name == "F'": return f_222
+    if name == "U":  return U_222
+    if name == "U'": return u_222
+    if name == "F2": return F2_222
+    if name == "R2":  return R2_222
+    if name == "U2": return U2_222
+
+    return Rubik222()
+class Rubik222:
+    def __init__(self, state=list(range(21))):
+        self.state = state  
+    def invertir(self):
+        inv = [0]*21
+        for i in range(21): inv[self.state[i]] = i
+        return Rubik222(inv)
+    def __mul__(self, other):
+        comp = [self.state[other.state[i]] for i in range(21)]
+        return Rubik222(comp)
+    def mul(self, move):
+        comp = [self.state[nametogen222(move).state[i]] for i in range(21)]
+        self.state = comp
+    def getsolve(self):
+        return buscarsol(Permutation(self.state), generators1, generators2)
+ID_222 = Rubik222()
+r_222 = Rubik222([0, 17, 15, 3, 4, 5, 6, 7, 1, 2, 10, 12, 13, 14, 11, 20, 16, 19, 18, 8, 9])
+u_222 = Rubik222([1, 2, 3, 0, 15, 16, 6, 4, 5, 9, 10, 7, 8, 13, 14, 11, 12, 17, 18, 19, 20])
+f_222 = Rubik222([0, 1, 14, 11, 4, 2, 3, 8, 9, 10, 7, 19, 12, 13, 18, 15, 16, 17, 5, 6, 20])
+R_222 = r_222.invertir()
+U_222 = u_222.invertir()
+F_222 = f_222.invertir()
+R2_222 = R_222*R_222
+U2_222 = U_222*U_222
+F2_222 = F_222*F_222
+def buscarsol(g0, gens0, gens1):
+    vertices = set() # inicializamos el conjunto de vertices
+    aristas = [] # y también el de aristas
+    vertices.add(g0) # añadimos nuestro elemento inicial
+    tovisit = [(g0, [])]
+    # tovisit es la lista de vértices que debemos visitar
+    # para expandir el ``árbol'' 
+    nodosg1 = 0 # un contador de nodos que llevamos en G1
+    hasenterG1 = False # Guardamos si ya entramos a G1
+    while tovisit: # mientras aun queden elementos por visitar
+        # eliminamos el primer elemento de la lista y guardamos su valor
+        actual, caminoactual = tovisit.pop(0) # (estado, giros hasta el estado)
+
+        if G1.contains(actual): # si nuestro estado está en G1
+            generatorstouse = gens1 # usaremos los generadores de G1
+            nodosg1+= 1 # y aumentamos el contador
+            if (nodosg1 %1000 == 0): 
+                # pequeña alerta para llevar la cuenta de nodos
+                print(nodosg1, " en G1")
+            if not hasenterG1: # si es la primera vez que entramos
+                hasenterG1 = True
+                print("entrando en G1") # avisamos que ya entramos a G1
+                tovisit = [(actual, caminoactual)] # ``podamos'' las ramas por 
+                # visitar pues  solo nos interesa continuar la que ya entró a G1
+
+                vertices = set() # reiniciamos el conjunto de vértices
+                vertices.add(actual) # con el vértice que si llegó a G1
+        else: # Si no estamos en G1
+            generatorstouse = gens0 # usamos los generadores de G0
+        
+        # Para cada vértice que no hemos visitado
+        for gen in generatorstouse: # iteramos por cada generador
+            vecino = actual*gen # generamos vecinos
+            nombregiro = namegen_sympy(gen) # Guardamos el nombre del giro que
+            # identifica a este vecino
+
+            # esta es la lista de movimientos que llevamos hasta este vecino
+            nuevocamino = caminoactual + [nombregiro] 
+            # Añadimos la nueva arista al conjunto
+            aristas.append((actual, vecino, namegen_sympy(gen)))
+            if vecino not in vertices: #si el vecino es nuevo
+                vertices.add(vecino) # añadimos el vecino
+                # y también en la lista de vecinos por visitar
+                tovisit.append((vecino, nuevocamino)) 
+            # si el vecino es la identidad
+            if vecino.is_identity: # significa que el cubo está resuelto
+                #print("Resuelto")
+                nuevocamino = nuevocamino[::-1]
+                caminofinal = []
+                for x in nuevocamino:
+                    if "'" in x:
+                        caminofinal.append(x.replace("'", ""))
+                    elif "2" in x:
+                        caminofinal.append(x)
+                    else:
+                        caminofinal.append(x + "'")
+                print("solución: ")
+                strsolve = ""
+                for x in caminofinal:
+                    strsolve += x + " "
+                print(strsolve)
+                #print("sol: ", caminofinal) #imprimimos la solución
+
+                return caminofinal
+
 class Rubik333:
     def __init__(self, v, w, rho, sigma):
         self.v = v[:]
@@ -214,25 +355,25 @@ def otrohilo(cola):
     print("Haciendo cosas")
     archivoreps1, archivoreps2, archivoreps3, archivoreps4 = (False, False, False, False)
     try:
-        with open('representantes/G0-G1.json', 'r', encoding='utf-8') as file:
+        with open('src/representantes/G0-G1.json', 'r', encoding='utf-8') as file:
             repscamino1 = json.load(file)
         archivoreps1 = True
     except FileNotFoundError:
         pass
     try:
-        with open('representantes/G1-G2.json', 'r', encoding='utf-8') as file:
+        with open('src/representantes/G1-G2.json', 'r', encoding='utf-8') as file:
             repscamino2 = json.load(file)
         archivoreps2 = True
     except FileNotFoundError:
         pass
     try:
-        with open('representantes/G2-G3.json', 'r', encoding='utf-8') as file:
+        with open('src/representantes/G2-G3.json', 'r', encoding='utf-8') as file:
             repscamino3 = json.load(file)
         archivoreps3 = True
     except FileNotFoundError:
         pass
     try:
-        with open('representantes/G3-G4.json', 'r', encoding='utf-8') as file:
+        with open('src/representantes/G3-G4.json', 'r', encoding='utf-8') as file:
             repscamino4 = json.load(file)
         archivoreps4 = True
     except FileNotFoundError:
@@ -240,22 +381,22 @@ def otrohilo(cola):
 
     if not archivoreps1:
         get_reps1()
-        with open('representantes/G0-G1.json', 'r', encoding='utf-8') as file:
+        with open('src/representantes/G0-G1.json', 'r', encoding='utf-8') as file:
             repscamino1 = json.load(file)
         archivoreps1 = True
     if not archivoreps2:
         get_reps2()
-        with open('representantes/G1-G2.json', 'r', encoding='utf-8') as file:
+        with open('src/representantes/G1-G2.json', 'r', encoding='utf-8') as file:
             repscamino2 = json.load(file)
         archivoreps2 = True
     if not archivoreps3:
         get_reps3()
-        with open('representantes/G2-G3.json', 'r', encoding='utf-8') as file:
+        with open('src/representantes/G2-G3.json', 'r', encoding='utf-8') as file:
             repscamino3 = json.load(file)
         archivoreps3 = True
     if not archivoreps4:
         get_reps4()
-        with open('representantes/G3-G4.json', 'r', encoding='utf-8') as file:
+        with open('src/representantes/G3-G4.json', 'r', encoding='utf-8') as file:
             repscamino4 = json.load(file)
         archivoreps4 = True
     def construir_dict(caminos, obtener_firma):
@@ -354,21 +495,32 @@ dict_reps4 = []
 
 
 while run:
-    print("Ingrese 1 para realizar una solve, ingrese 2 para salir del programa")
+    print("Ingrese 1 para realizar una solve de 3x3, ingrese 2 para realizar una solve de 2x2, ingrese 3 para salir del programa")
     inp = input()
-    if inp=="2": 
+    if inp=="3": 
         run = False
         break
-    print("Ingrese una mezcla con cada movimiento separado por un espacio ' '")
-    mezclastr = input()
-    partes = mezclastr.split(" ")
-    mezclamoves = ID_CUBO
-    if not mezclastr == "":
-        for i in partes:
-            mezclamoves = mezclamoves*genname(i)
-    #print(mezclamoves)
-    if not hasget: 
-        t2.join()
-        dict_reps1, dict_reps2, dict_reps3, dict_reps4 = cola.get()
-        hasget = True
-    buscarsolvetw(mezclamoves, dict_reps1, dict_reps2, dict_reps3, dict_reps4)
+    if inp=="1":
+        print("Ingrese una mezcla con cada movimiento separado por un espacio")
+        mezclastr = input()
+        partes = mezclastr.split(" ")
+        mezclamoves = ID_CUBO
+        if not mezclastr == "":
+            for i in partes:
+                mezclamoves = mezclamoves*genname(i)
+        #print(mezclamoves)
+        if not hasget: 
+            t2.join()
+            dict_reps1, dict_reps2, dict_reps3, dict_reps4 = cola.get()
+            hasget = True
+        buscarsolvetw(mezclamoves, dict_reps1, dict_reps2, dict_reps3, dict_reps4)
+    if inp == "2": #solve de 2x2
+        print("Ingrese una mezcla de R, U, F, con cada movimiento separo por un espacio")
+        mezclastr = input()
+        partes = mezclastr.split(" ")
+        mezclamoves = Rubik222()
+        if not mezclastr == "":
+            for i in partes:
+                mezclamoves = mezclamoves*nametogen222(i)
+        buscarsol(Permutation(mezclamoves.state), generators1, generators2)
+

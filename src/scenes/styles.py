@@ -1,12 +1,14 @@
 import py5
 from py5ui import *
+from pathlib import Path
+import json
 fontsize = 20 # tamaño de la letra en el menu
 width = 800
 height = 600
 
 fontsize = 20
 
-color_fondo_pantalla_cubo = py5.color(217, 244, 164)
+color_fondo_pantalla_cubo = py5.color(217, 244, 164)#este es el color default
 config_barmenu1 = (
     py5.color(40, 40, 55), # Color relleno sin clickear
     py5.color(40, 40, 55), # Color relleno durante click
@@ -54,3 +56,49 @@ config_barra = (
 
 def funcionvacia():
     pass
+
+class configfile:
+    def __init__(self):
+        self.colorconfig = {}
+        self.bgcolorinicio = py5.color(255, 206, 237)
+        self.bgcolorcubo = py5.color(217, 244, 164)
+        self.palette = {
+            "U": py5.color(255, 255, 255),
+            "L": py5.color(255, 128, 0),
+            "F": py5.color(0,255,0),
+            "R": py5.color(255, 0, 0),
+            "B": py5.color(0, 0, 255),
+            "D": py5.color(255, 255, 0)
+        }
+        self.cubestep = 2.5
+    def setcolors(self):
+        bgcolorinicio = self.colorconfig["background-color-inicio"]
+        self.bgcolorinicio = py5.color(bgcolorinicio["r"], bgcolorinicio["g"], bgcolorinicio["b"])
+        
+        bgcolorcubo = self.colorconfig["background-color-principal"]
+        self.bgcolorcubo = py5.color(bgcolorcubo["r"], bgcolorcubo["g"], bgcolorcubo["b"])
+
+        palette = self.colorconfig["cube-color-scheme"]
+        self.palette = {
+            "U": py5.color(palette["U"]["r"], palette["U"]["g"], palette["U"]["b"]),
+            "L": py5.color(palette["L"]["r"], palette["L"]["g"], palette["L"]["b"]),
+            "F": py5.color(palette["F"]["r"], palette["F"]["g"], palette["F"]["b"]),
+            "R": py5.color(palette["R"]["r"], palette["R"]["g"], palette["R"]["b"]),
+            "B": py5.color(palette["B"]["r"], palette["B"]["g"], palette["B"]["b"]),
+            "D": py5.color(palette["D"]["r"], palette["D"]["g"], palette["D"]["b"])
+        }
+        self.cubestep = self.colorconfig["cube-step-speed"]
+
+
+configuration = configfile()
+
+def getconfig():
+    URL = str(Path(__file__).resolve().parent) + "/../config.json"
+    try:
+        with open(f'{URL}', 'r', encoding='utf-8') as file:
+            configuration.colorconfig = json.load(file)
+            print(configuration.colorconfig)
+    except FileNotFoundError:
+        print("no existe el archivo de configuracion, creando uno...") 
+        #print(configuration.bgcolorinicio)
+    configuration.setcolors()
