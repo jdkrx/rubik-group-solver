@@ -12,12 +12,13 @@ dict_reps2 = []
 dict_reps3 = []
 dict_reps4 = []
 hasloaded = True
-#archivos_config = threading.Thread(target=configurararchivos, args=(cola,))
+archivos_config = threading.Thread(target=configurararchivos, args=(cola,))
 
 sceenemanager = SceneManager()
-CREDITOS = sceenemanager.addScene(creditos)
-PRINCIPAL = sceenemanager.addScene(principal)
 INICIO = sceenemanager.addScene(inicio)
+PRINCIPAL = sceenemanager.addScene(principal)
+CREDITOS = sceenemanager.addScene(creditos)
+
 
 
 def cambiaventanaclick():
