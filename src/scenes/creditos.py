@@ -123,6 +123,7 @@ def loadImages():
                 "imagen": img,
                 "inicio": inicio,
                 "fin": fin,
+                "lado": "izquierda" if py5.random(1) < 0.5 else "derecha",
                 "x": py5.random(40, 180) if py5.random(1) < 0.5 else py5.random(py5.width - 180, py5.width - 40),
                 "y": py5.random(0, py5.height),
                 "velocidad_y": py5.random(0.5, 2),
@@ -227,47 +228,102 @@ def dibujarImagenes():
         on_creditos_fin()
 
 
-
 def dibujarObjetosFlotantes():
 
     if tiempo_inicio is None:
         return
 
+    # Cargar las imágenes principales cuando estén listas
+    for i in range(len(images)):
+        if loadedimages[i] is None and images[i].is_ready:
+            loadedimages[i] = images[i].result
+
+    # Esperar a que estén cargadas todas las imágenes principales
+    if any(img is None for img in loadedimages):
+        return
+
     tiempo = py5.millis() - tiempo_inicio
+
+    # --------------------------------------------------
+    # Calcular el espacio ocupado por las imágenes centrales
+    # --------------------------------------------------
+
+    mitad_central = 0
+
+    for i, img in enumerate(loadedimages):
+        escala = escala_img(img, i)
+        ancho = img.width * escala
+
+        mitad_central = max(mitad_central, ancho / 2)
+
+    margen = 25
+    limite_central = mitad_central + margen
+
+    centro = py5.width / 2
+
+    # --------------------------------------------------
+    # Dibujar objetos flotantes
+    # --------------------------------------------------
 
     for objeto in objetos_flotantes:
 
-        if objeto["inicio"] <= tiempo <= objeto["fin"]:
+        if not (objeto["inicio"] <= tiempo <= objeto["fin"]):
+            continue
 
-            # Movimiento vertical
-            objeto["y"] += objeto["velocidad_y"]
+        tamano = objeto["tamano"]
+        radio = tamano / 2
 
-            # Rotación
-            objeto["angulo"] += objeto["velocidad_rotacion"]
+        # Determinar el espacio disponible según su lado
+        if objeto["lado"] == "izquierda":
 
-            # Si sale por abajo, vuelve a aparecer arriba
-            if objeto["y"] > py5.height + objeto["tamano"]:
-                objeto["y"] = -objeto["tamano"]
+            x_min = radio + 10
+            x_max = centro - limite_central - radio
 
-            py5.push_matrix()
+        else:
 
-            py5.translate(objeto["x"], objeto["y"])
-            py5.rotate(objeto["angulo"])
+            x_min = centro + limite_central + radio
+            x_max = py5.width - radio - 10
 
-            py5.image_mode(py5.CENTER)
+        # Si no hay espacio suficiente, no dibujar
+        if x_max <= x_min:
+            continue
 
-            tamano = objeto["tamano"]
+        # Asignar una posición horizontal estable
+        if "x_lateral" not in objeto:
+            objeto["x_lateral"] = py5.random(x_min, x_max)
 
-            py5.image(
-                objeto["imagen"],
-                0, 0,
-                tamano, tamano
-            )
+        # Mantener la imagen dentro de su zona
+        objeto["x_lateral"] = max(
+            x_min,
+            min(objeto["x_lateral"], x_max)
+        )
 
-            py5.pop_matrix()
+        # Movimiento exclusivamente vertical
+        objeto["y"] += objeto["velocidad_y"]
+
+        # Volver a aparecer arriba al salir por abajo
+        if objeto["y"] > py5.height + tamano:
+            objeto["y"] = -tamano
+
+        # Rotación independiente
+        objeto["angulo"] += objeto["velocidad_rotacion"]
+
+        py5.push_matrix()
+
+        py5.translate(objeto["x_lateral"], objeto["y"])
+        py5.rotate(objeto["angulo"])
+
+        py5.image_mode(py5.CENTER)
+
+        py5.image(
+            objeto["imagen"],
+            0, 0,
+            tamano, tamano
+        )
+
+        py5.pop_matrix()
 
     py5.image_mode(py5.CORNER)
-
 
 
 # ------------------------------------------------------------------
