@@ -4,7 +4,7 @@ from pathlib import Path
 from math import pi as PI
 import math
 
-# --- Estado global ---
+
 images = []
 loadedimages = []
 images_requested = False
@@ -12,32 +12,27 @@ fondo = None
 fondos = []
 posicion_fondo = 0
 
-#objetos flotantes
 objetos_flotantes = []
 
-# --- Referencia de diseño (1080p) ---
+# Referencia de diseño (1080p)
 ANCHO_REF = 1920
 ALTO_REF  = 1080
 VEL_REF  = -40
 GAP_REF  = 86.4
 
-# --- Tamaños por índice ---
 ANCHO_IMG_FACTOR     = 0.3             # factor normal: 80% del ancho de ventana
 ANCHO_IMG_FACTOR_PEQ = 0.2             # factor chicas: 55% del ancho de ventana
-INDICES_PEQUENAS     = {2, 5, 7, 9, 11, 13, 15, 17, 19}       # ← índices base 0 de las imágenes chicas
+INDICES_PEQUENAS     = {2, 5, 7, 9, 11, 13, 15, 17, 19}       # índices base 0 de las imágenes chicas
 
 duracion_transicion = 1000
 
-# --- Estado de la animación ---
+# Estado de la animación
 tiempo_inicio       = None
 start_times         = None
 start_times_key     = None
 secuencia_terminada = False
 
 
-# ------------------------------------------------------------------
-# Hooks
-# ------------------------------------------------------------------
 def on_creditos_fin():
     pass
 
@@ -50,9 +45,7 @@ def reset_creditos():
     secuencia_terminada = False
 
 
-# ------------------------------------------------------------------
-# Escala: depende del índice (grande o chica)
-# ------------------------------------------------------------------
+
 def escala_img(img, index):
     factor = ANCHO_IMG_FACTOR_PEQ if index in INDICES_PEQUENAS else ANCHO_IMG_FACTOR
     return (py5.width * factor) / img.width
@@ -69,14 +62,14 @@ def compute_start_times():
         if prev is None:
             alto = py5.height * 0.4
         else:
-            alto = prev.height * escala_img(prev, i - 1)   # ← índice previo
+            alto = prev.height * escala_img(prev, i - 1)
         times.append(times[-1] + (alto + gap) / v * 1000.0)
     return times
 
 
-# ------------------------------------------------------------------
+
 # Carga
-# ------------------------------------------------------------------
+
 def loadImages():
     global images, loadedimages, fondo, r2d2
     carpeta = Path(__file__).resolve().parents[2] / "assets" / "creditos"
@@ -109,11 +102,7 @@ def loadImages():
         ("icon.png", 360000, 370000),
         ("santiMiranda.png", 380000, 390000)
 
-
-
     ]
-
-
 
 
     for nombre, inicio, fin in datos_objetos:
@@ -162,19 +151,11 @@ def loadImages():
                 "tamano": tamano
             })
 
-        else:
-            print("ERROR: No se encontró:", nombre)
+
 
     ruta = carpeta / "fondo1.png"
     if ruta.exists():
         fondo = py5.load_image(str(ruta))
-    else:
-        print("ERROR: no se encontró el fondo")
-
-
-
-
-
 
 
     for nombre in [
@@ -191,20 +172,11 @@ def loadImages():
         ruta = carpeta / nombre
         if ruta.exists():
             images.append(py5.request_image(str(ruta)))
-        else:
-            print("ERROR: no se encontró:", nombre)
 
     loadedimages = [None] * len(images)
 
 
 
-
-
-
-
-# ------------------------------------------------------------------
-# Dibujo
-# ------------------------------------------------------------------
 def dibujarImagenes():
     global start_times, start_times_key, tiempo_inicio, secuencia_terminada
 
@@ -241,7 +213,7 @@ def dibujarImagenes():
         t_img = tiempo - start_times[i]
         img = loadedimages[i]
 
-        escala = escala_img(img, i)               # ← ahora recibe el índice
+        escala = escala_img(img, i)
         ancho  = img.width  * escala
         alto   = img.height * escala
 
@@ -263,21 +235,19 @@ def dibujarObjetosFlotantes():
     if tiempo_inicio is None:
         return
 
-    # Cargar las imágenes principales cuando estén listas
+
     for i in range(len(images)):
         if loadedimages[i] is None and images[i].is_ready:
             loadedimages[i] = images[i].result
 
-    # Esperar a que estén cargadas todas las imágenes principales
+
     if any(img is None for img in loadedimages):
         return
 
     tiempo = py5.millis() - tiempo_inicio
 
-    # --------------------------------------------------
-    # Calcular el espacio ocupado por las imágenes centrales
-    # --------------------------------------------------
 
+    # Calcular el espacio ocupado por las imágenes centrales
     mitad_central = 0
 
     for i, img in enumerate(loadedimages):
@@ -291,9 +261,8 @@ def dibujarObjetosFlotantes():
 
     centro = py5.width / 2
 
-    # --------------------------------------------------
+
     # Dibujar objetos flotantes
-    # --------------------------------------------------
 
     for objeto in objetos_flotantes:
 
@@ -303,7 +272,7 @@ def dibujarObjetosFlotantes():
         tamano = objeto["tamano"]
         radio = tamano / 2
 
-        # Determinar el espacio disponible según su lado
+
         if objeto["lado"] == "izquierda":
 
             x_min = radio + 10
@@ -314,28 +283,28 @@ def dibujarObjetosFlotantes():
             x_min = centro + limite_central + radio
             x_max = py5.width - radio - 10
 
-        # Si no hay espacio suficiente, no dibujar
+
         if x_max <= x_min:
             continue
 
-        # Asignar una posición horizontal estable
+
         if "x_lateral" not in objeto:
             objeto["x_lateral"] = py5.random(x_min, x_max)
 
-        # Mantener la imagen dentro de su zona
+
         objeto["x_lateral"] = max(
             x_min,
             min(objeto["x_lateral"], x_max)
         )
 
-        # Movimiento exclusivamente vertical
+
         objeto["y"] += objeto["velocidad_y"]
 
-        # Volver a aparecer arriba al salir por abajo
+
         if objeto["y"] > py5.height + tamano:
             objeto["y"] = -tamano
 
-        # Rotación independiente
+
         objeto["angulo"] += objeto["velocidad_rotacion"]
 
         py5.push_matrix()
@@ -356,9 +325,7 @@ def dibujarObjetosFlotantes():
     py5.image_mode(py5.CORNER)
 
 
-# ------------------------------------------------------------------
-# Créditos
-# ------------------------------------------------------------------
+
 def creditos():
     global images_requested
 
@@ -378,9 +345,7 @@ def creditos():
     dibujarImagenes()
 
 
-# ------------------------------------------------------------------
-# Fondo
-# ------------------------------------------------------------------
+
 def dibujarFondo():
     if fondo is None:
         return
