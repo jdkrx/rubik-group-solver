@@ -2,6 +2,7 @@ import py5
 from py5ui import *
 from pathlib import Path
 from math import pi as PI
+import math
 
 # --- Estado global ---
 images = []
@@ -10,6 +11,9 @@ images_requested = False
 fondo = None
 fondos = []
 posicion_fondo = 0
+
+#objetos flotantes
+objetos_flotantes = []
 
 # --- Referencia de diseño (1080p) ---
 ANCHO_REF = 1920
@@ -74,14 +78,73 @@ def compute_start_times():
 # Carga
 # ------------------------------------------------------------------
 def loadImages():
-    global images, loadedimages, fondo
+    global images, loadedimages, fondo, r2d2
     carpeta = Path(__file__).resolve().parents[2] / "assets" / "creditos"
+
+
+    global objetos_flotantes
+
+    datos_objetos = [
+        ("r2d2.png", 2000, 7000),
+        ("amongus.png", 5000, 10000),
+        ("bb-8.png", 11000, 18000),
+        ("icon.png", 19000, 30000)
+    ]
+
+    for nombre, inicio, fin in datos_objetos:
+        ruta = carpeta / nombre
+
+        if ruta.exists():
+            img = py5.load_image(str(ruta))
+
+            # Configurar movimiento de cada objeto
+            if nombre == "r2d2.png":
+                velocidad_x = 1
+                velocidad_rotacion = 0.002
+                tamano = 70
+
+            elif nombre == "amongus.png":
+                velocidad_x = -2
+                velocidad_rotacion = -0.005
+                tamano = 90
+
+            elif nombre == "bb-8.png":
+                velocidad_x = 0.5
+                velocidad_rotacion = 0.001
+                tamano = 60
+
+            elif nombre == "icon.png":
+                velocidad_x = 0.6
+                velocidad_rotacion = 0.002
+                tamano = 80
+
+            # Guardar objeto y sus propiedades
+            objetos_flotantes.append({
+                "imagen": img,
+                "inicio": inicio,
+                "fin": fin,
+                "x": py5.random(100, py5.width - 100),
+                "y": py5.random(100, py5.height - 100),
+                "velocidad_x": velocidad_x,
+                "angulo": 0,
+                "velocidad_rotacion": velocidad_rotacion,
+                "tamano": tamano
+            })
+
+        else:
+            print("ERROR: No se encontró:", nombre)
 
     ruta = carpeta / "fondo1.png"
     if ruta.exists():
         fondo = py5.load_image(str(ruta))
     else:
         print("ERROR: no se encontró el fondo")
+
+
+
+
+
+
 
     for nombre in [
         "hacemuchotiempo1.png", "cadenadesubgrupos2.png", "image1.png",
@@ -101,6 +164,11 @@ def loadImages():
             print("ERROR: no se encontró:", nombre)
 
     loadedimages = [None] * len(images)
+
+
+
+
+
 
 
 # ------------------------------------------------------------------
@@ -159,6 +227,47 @@ def dibujarImagenes():
         on_creditos_fin()
 
 
+
+def dibujarObjetosFlotantes():
+
+    # Tiempo transcurrido desde que comienza la secuencia
+    if tiempo_inicio is None:
+        return
+
+    tiempo = py5.millis() - tiempo_inicio
+
+    for objeto in objetos_flotantes:
+
+        # Comprobar si corresponde mostrarlo
+        if objeto["inicio"] <= tiempo <= objeto["fin"]:
+
+            objeto["x"] += objeto["velocidad_x"]
+            objeto["angulo"] += objeto["velocidad_rotacion"]
+
+            py5.push_matrix()
+
+            py5.translate(objeto["x"], objeto["y"])
+            py5.rotate(objeto["angulo"])
+
+            py5.image_mode(py5.CENTER)
+
+            tamano = objeto["tamano"]
+
+            # Dibujar la imagen
+            py5.image(
+                objeto["imagen"],
+                0, 0,
+                tamano, tamano
+            )
+
+            py5.pop_matrix()
+
+    py5.image_mode(py5.CORNER)
+
+
+
+
+
 # ------------------------------------------------------------------
 # Créditos
 # ------------------------------------------------------------------
@@ -175,6 +284,8 @@ def creditos():
     dibujarFondo()
     py5.rotate_x(6*PI / 24)
     py5.translate(0, 400 * k, 120 * k)
+    # Objetos flotantes detrás
+    dibujarObjetosFlotantes()
     dibujarImagenes()
 
 
