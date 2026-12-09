@@ -5,6 +5,7 @@ from py5ui import *
 from scenes.inicio import ui2, load, getcheckload
 from scenes.principal import ui, keyeventpress, keyeventrelease
 from scenes._scenes_main import *
+from scenes.creditos import loadImages
 from scenes.styles import getconfig, configuration
 UIs = [ui2, ui]
 fontsize = 20
@@ -47,5 +48,5 @@ def key_pressed():
 def key_released():
     if sceenemanager.getScene() == PRINCIPAL:
         keyeventrelease()
-    
+
 py5.run_sketch()
