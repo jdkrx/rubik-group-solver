@@ -375,7 +375,7 @@ layers = {
 }
 
 # una pieza debe ser 80x80x80
-def drawEdge(edge, orientation, t): # t es un parametro que sirve para estirar las piezas del cubo en el modo libre
+def drawEdge(edge, orientation, t, palette): # t es un parametro que sirve para estirar las piezas del cubo en el modo libre
     # edge = (face0, face1)
     # ejemplo: edge = ("U", "F")
     # las piezas son tuplas como las de los conjuntos de capas
@@ -404,7 +404,7 @@ def drawEdge(edge, orientation, t): # t es un parametro que sirve para estirar l
     py5.rect_mode(py5.CORNER)
 
 # Esta funcion es muy similar a la de dibujar arista pero simplemente debemos dibujar una cara mas, se siguen las mismas convenciones que del marco teorico
-def drawCorner(corner, orientation, t):
+def drawCorner(corner, orientation, t, palette):
     if orientation == 1:  corner = (corner[1], corner[2], corner[0]) # la orientacion en este caso toma 3 valores
     if orientation == 2:  corner = (corner[2], corner[0], corner[1]) 
     # el valor de orientation es cuantos giros de 120 grados en sentido anti horario se necesitan para tener la esquina orientada
@@ -424,7 +424,7 @@ def drawCorner(corner, orientation, t):
             py5.rect(0, 0, 80, 80)
     py5.rect_mode(py5.CORNER)
 
-def drawSticker(index, color): # Seguimos la misma logica que para las funciones anteriores pero con solo una cara
+def drawSticker(index, color, palette): # Seguimos la misma logica que para las funciones anteriores pero con solo una cara
     py5.stroke(0)
     py5.rect_mode(py5.CENTER)
     a = setcoordstickers[index][1][0]
@@ -441,6 +441,7 @@ def drawSticker(index, color): # Seguimos la misma logica que para las funciones
 # ademas le añadimos funciones que nos permiten dibujar el cubo y animar sus giros
 class Rubik333:
     def __init__(self, v, w, rho, sigma):
+        self.palette = palette
         self.v = v[:] # vector de orientacion de vertices, son elementos de (Z_3)^8
         self.w = w[:] # vector de orientacion de aristas, son elementos de (Z_2)^12
         self.rho = rho[:] # permutacion de esquinas, es un elemento de S_8
@@ -450,7 +451,8 @@ class Rubik333:
         self.stopTurningtrigger = False
         self.faceToTurn = "" # un indicador de que cara se esta girando
         self.direction = 1 # nos dice si el giro es horario (1) o antihorario (-1)
-
+        
+        self.step = 0.4 # velocidad de resolucion automatica
         self.toSolve = [] # Aqui guardamos la solucion que debe auto ejecutar el cubo en modo autosolve
         self.turning = False # nos dice si el cubo esta en medio un giro en una solucion automatica 
         self.iniciosolve = 0 # marca de tiempo cuando empieza a resolverse
@@ -517,7 +519,7 @@ class Rubik333:
             move = self.toSolve[self.index]
             self.turn(move.replace("2", ""))
             self.turning = True
-        if (self.index < len(self.toSolve) and getTime() - self.inicio > 1.75):
+        if (self.index < len(self.toSolve) and getTime() - self.inicio > self.step):
             self.iniciosolve = getTime()
             self.turning = False
             if not ("2" in self.toSolve[self.index]):
@@ -557,7 +559,7 @@ class Rubik333:
                 py5.translate(a*t, b*t, c*t)
                 py5.rotate_x(setcoordedges[z][0][0])
                 py5.rotate_y(setcoordedges[z][0][1])
-                drawEdge(edges[x], y, t)
+                drawEdge(edges[x], y, t, self.palette)
         for z in range(8): # DRAW CORNERS
             x = self.rho[z]
             rhoinversa = [0]*8
@@ -578,7 +580,7 @@ class Rubik333:
                 py5.translate(a*t, b*t, c*t)
                 py5.rotate_x(setcoordcorners[z][0][0])
                 py5.rotate_y(setcoordcorners[z][0][1])
-                drawCorner(corners[x], y, t)
+                drawCorner(corners[x], y, t, self.palette)
         for z in range(6): # DRAW CENTERS
             a = setcoordcenters[z][1][0]
             b = setcoordcenters[z][1][1]
@@ -594,7 +596,7 @@ class Rubik333:
                 py5.translate(a*t, b*t, c*t)
                 py5.rotate_x(setcoordcenters[z][0][0])
                 py5.rotate_y(setcoordcenters[z][0][1])
-                py5.fill(palette[faces[z]])
+                py5.fill(self.palette[faces[z]])
                 py5.rect_mode(py5.CENTER)
                 py5.rect(0, 0, 80, 80)
                 py5.rect_mode(py5.CORNER)
@@ -894,6 +896,7 @@ def perm_parity(perm): # calculamos el signo de una permutacion descomponiendola
 
 class Build333: # esta clase corresponde a un cubo en proceso de construirse introduciendo los colores de cada pegatina del cubo
     def __init__(self):
+        self.palette = palette
         self.array = [-1]*48 # Un array de estado por pegatinas que incializa "vacio" con -1 en cada entrada 
         self.index = 0 # el indice en el que vamos
     def piece_info(self, index): # nos dice si el indice (indice dentro de range(48)) corresponde a una arista o esquina
@@ -1045,7 +1048,7 @@ class Build333: # esta clase corresponde a un cubo en proceso de construirse int
             py5.translate(a, b, c)
             py5.rotate_x(setcoordcenters[z][0][0])
             py5.rotate_y(setcoordcenters[z][0][1])
-            py5.fill(palette[faces[z]])
+            py5.fill(self.palette[faces[z]])
             py5.rect_mode(py5.CENTER)
             py5.rect(0, 0, 80, 80)
             py5.rect_mode(py5.CORNER)
@@ -1057,7 +1060,7 @@ class Build333: # esta clase corresponde a un cubo en proceso de construirse int
             if (self.array[z] == -1):
                 py5.fill(50, 50, 50)
             else:
-                py5.fill(palette[self.array[z]])
+                py5.fill(self.palette[self.array[z]])
             a = setcoordstickers[z][1][0]
             b = setcoordstickers[z][1][1]
             c = setcoordstickers[z][1][2]

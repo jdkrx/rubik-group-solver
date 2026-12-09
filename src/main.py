@@ -5,6 +5,7 @@ from py5ui import *
 from scenes.inicio import ui2, load, getcheckload
 from scenes.principal import ui, keyeventpress, keyeventrelease
 from scenes._scenes_main import *
+from scenes.styles import getconfig, configuration
 UIs = [ui2, ui]
 fontsize = 20
 
@@ -20,7 +21,8 @@ def setup():
     py5.window_resizable(True)
     py5.image_mode(py5.CENTER)
     py5.window_title("")
-    
+    getconfig()
+    print(configuration.bgcolorinicio)
 
 def draw():
     global resourcesstartedloading
@@ -28,8 +30,8 @@ def draw():
     if not resourcesstartedloading: # Cargar recursos despues de dibujar la escena
         font = py5.create_font("DejaVu Sans", fontsize) # Aca se cambia la tipografia
         py5.text_font(font) # Configuramos la letra
-        #load()
-        #archivos_config.start()
+        load()
+        archivos_config.start()
         resourcesstartedloading = True
 def mouse_pressed():
     if not getcheckload(): return
