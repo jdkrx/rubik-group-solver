@@ -10,9 +10,9 @@ fontsize = 20
 
 color_fondo_pantalla_cubo = py5.color(217, 244, 164)#este es el color default
 config_barmenu1 = (
-    py5.color(40, 40, 55), # Color relleno sin clickear
-    py5.color(40, 40, 55), # Color relleno durante click
-    py5.color(40, 40, 55), # Color relleno mouse encima
+    py5.color(57, 40, 51), # Color relleno sin clickear
+    py5.color(171, 65, 108), # Color relleno durante click
+    py5.color(102, 60, 77), # Color relleno mouse encima
     py5.color(255), # Color texto
     py5.color(40, 40, 55),   # Color trazo
     1, # Grosor trazo (px)
@@ -20,9 +20,9 @@ config_barmenu1 = (
 )
 
 config_barmenu2 = ( # Menus internos
-    py5.color(55, 55, 70), # Color relleno sin clickear
-    py5.color(55, 55, 70), # Color relleno durante click
-    py5.color(55, 55, 70), # Color relleno mouse encima
+    py5.color(57, 40, 51), # Color relleno sin clickear
+    py5.color(171, 65, 108), # Color relleno durante click
+    py5.color(102, 60, 77), # Color relleno mouse encima
     py5.color(255), # Color texto
     py5.color(40, 40, 55),   # Color trazo
     1, # Grosor trazo (px)
@@ -39,24 +39,44 @@ config_boton_inicio = ( # Boton del inicio
     12  # Radio borde (px)
 )
 config_botones_principal = ( # Botones en la escena principal
-    py5.color(255, 118, 162), # Color relleno sin clickear
-    py5.color(255, 118, 162), # Color relleno durante click
+    py5.color(255, 167, 155), # Color relleno sin clickear
+    py5.color(255, 167, 155), # Color relleno durante click
     py5.color(255, 118, 162), # Color relleno mouse encima
     py5.color(0), # Color texto
-    py5.color(0),   # Color trazo
+    py5.color(57, 40, 51),   # Color trazo
     1, # Grosor trazo (px)
     12  # Radio borde (px)
 )
 
 config_barra = (
-    py5.color(40, 40, 55), # Color relleno 
-    py5.color(40, 40, 55),   # Color trazo
+    py5.color(57, 40, 51), # Color relleno 
+    py5.color(57, 40, 51),   # Color trazo
     1, # Grosor trazo (px)
 )
 
 def funcionvacia():
     pass
-
+CONFIG_DEFAULT = {
+    "background-color-inicio": {
+        "r": 255,
+        "g": 206,
+        "b": 237
+    },
+    "background-color-principal": {
+        "r": 217,
+        "g": 244,
+        "b": 164
+    },
+    "cube-color-scheme": {
+        "U": {"r": 255, "g": 255, "b": 255},
+        "L": {"r": 255, "g": 128, "b": 0},
+        "F": {"r": 0,   "g": 255, "b": 0},
+        "R": {"r": 255, "g": 0,   "b": 0},
+        "B": {"r": 0,   "g": 0,   "b": 255},
+        "D": {"r": 255, "g": 255, "b": 0}
+    },
+    "cube-step-speed": 2.7
+}
 class configfile:
     def __init__(self):
         self.colorconfig = {}
@@ -100,5 +120,8 @@ def getconfig():
             print(configuration.colorconfig)
     except FileNotFoundError:
         print("no existe el archivo de configuracion, creando uno...") 
-        #print(configuration.bgcolorinicio)
+        URL = str(Path(__file__).resolve().parent) + "/config.json"
+        with open(URL, "w", encoding="utf-8") as file:
+            json.dump(CONFIG_DEFAULT, file, indent=4, ensure_ascii=False)
+        print(f"Archivo de configuración creado en: {URL}")
     configuration.setcolors()
