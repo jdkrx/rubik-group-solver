@@ -86,9 +86,9 @@ def loadImages():
 
     datos_objetos = [
         ("r2d2.png", 2000, 7000),
-        ("amongus.png", 5000, 10000),
-        ("bb-8.png", 11000, 18000),
-        ("icon.png", 19000, 30000)
+        ("amongus.png", 15000, 20000),
+        ("bb-8.png", 30000, 38000),
+        ("icon.png", 48000, 0000)
     ]
 
     for nombre, inicio, fin in datos_objetos:
@@ -123,9 +123,9 @@ def loadImages():
                 "imagen": img,
                 "inicio": inicio,
                 "fin": fin,
-                "x": py5.random(100, py5.width - 100),
-                "y": py5.random(100, py5.height - 100),
-                "velocidad_x": velocidad_x,
+                "x": py5.random(40, 180) if py5.random(1) < 0.5 else py5.random(py5.width - 180, py5.width - 40),
+                "y": py5.random(0, py5.height),
+                "velocidad_y": py5.random(0.5, 2),
                 "angulo": 0,
                 "velocidad_rotacion": velocidad_rotacion,
                 "tamano": tamano
@@ -230,7 +230,6 @@ def dibujarImagenes():
 
 def dibujarObjetosFlotantes():
 
-    # Tiempo transcurrido desde que comienza la secuencia
     if tiempo_inicio is None:
         return
 
@@ -238,11 +237,17 @@ def dibujarObjetosFlotantes():
 
     for objeto in objetos_flotantes:
 
-        # Comprobar si corresponde mostrarlo
         if objeto["inicio"] <= tiempo <= objeto["fin"]:
 
-            objeto["x"] += objeto["velocidad_x"]
+            # Movimiento vertical
+            objeto["y"] += objeto["velocidad_y"]
+
+            # Rotación
             objeto["angulo"] += objeto["velocidad_rotacion"]
+
+            # Si sale por abajo, vuelve a aparecer arriba
+            if objeto["y"] > py5.height + objeto["tamano"]:
+                objeto["y"] = -objeto["tamano"]
 
             py5.push_matrix()
 
@@ -253,7 +258,6 @@ def dibujarObjetosFlotantes():
 
             tamano = objeto["tamano"]
 
-            # Dibujar la imagen
             py5.image(
                 objeto["imagen"],
                 0, 0,
@@ -263,8 +267,6 @@ def dibujarObjetosFlotantes():
             py5.pop_matrix()
 
     py5.image_mode(py5.CORNER)
-
-
 
 
 
